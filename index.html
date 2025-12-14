@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dieta Portfolio</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
+        .container { max-width: 900px; margin: 0 auto; background: white; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); overflow: hidden; }
+        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; text-align: center; }
+        .header h1 { font-size: 2em; margin-bottom: 10px; }
+        .content { padding: 30px; }
+        .calculator-box { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; padding: 25px; margin: 20px 0; color: white; }
+        .calculator-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 15px; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group label { margin-bottom: 5px; font-size: 0.9em; font-weight: bold; }
+        .form-group input, .form-group select { padding: 10px; border: none; border-radius: 6px; font-size: 1em; }
+        .calculate-btn { background: white; color: #667eea; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; font-size: 1em; font-weight: bold; width: 100%; margin-top: 10px; }
+        .nutrition-info { background: rgba(255, 255, 255, 0.2); border-radius: 8px; padding: 15px; margin-top: 15px; display: none; }
+        .nutrition-info.active { display: block; }
+        .meal-section { margin-bottom: 30px; border: 2px solid #f0f0f0; border-radius: 12px; padding: 20px; background: #fafafa; }
+        .meal-title { font-size: 1.5em; color: #667eea; font-weight: bold; width: 100%; margin-bottom: 10px; }
+        .meal-controls { display: flex; gap: 10px; width: 100%; flex-wrap: wrap; }
+        .checkbox-label { display: flex; align-items: center; gap: 8px; width: 100%; margin-bottom: 10px; }
+        select { padding: 10px 15px; border: 2px solid #667eea; border-radius: 8px; background: white; cursor: pointer; flex: 1; min-width: 200px; }
+        .random-btn { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+        .meal-display { background: white; padding: 20px; border-radius: 8px; margin-top: 15px; border-left: 4px solid #667eea; }
+        .meal-nutrition { background: rgba(102, 126, 234, 0.1); padding: 12px; margin-top: 10px; border-radius: 6px; }
+        .meal-nutrition p { color: #667eea; font-weight: bold; margin: 5px 0; }
+        .random-all-btn, .generate-list-btn { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; padding: 15px 30px; border-radius: 12px; cursor: pointer; font-size: 1.2em; font-weight: bold; width: 100%; margin: 20px 0; }
+        .generate-list-btn { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+        .master-controls { display: flex; gap: 10px; margin: 20px 0; flex-wrap: wrap; justify-content: center; }
+        .master-controls button { padding: 12px 24px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; color: white; }
+        .toggle-check-btn { background: linear-gradient(135deg, #4CAF50 0%, #FF9800 100%); }
+        .clear-all-btn { background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%); }
+        .shopping-list-container { background: #f0fff4; border: 2px solid #38ef7d; border-radius: 12px; padding: 25px; margin: 20px 0; display: none; }
+        .shopping-list-container.active { display: block; }
+        .ingredient-item { display: flex; padding: 12px; margin: 8px 0; background: white; border-radius: 8px; border: 2px solid #e0e0e0; }
+        .ingredient-item.checked { opacity: 0.5; text-decoration: line-through; }
+        .shopping-buttons { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+        .shopping-buttons button { flex: 1; min-width: 150px; padding: 12px 20px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
+        .select-all-btn { background: #4CAF50; color: white; }
+        .deselect-all-btn { background: #FF9800; color: white; }
+        .final-list-btn { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .copy-list-btn { background: #2196F3; color: white; }
+        .final-shopping-list { background: white; border: 2px solid #667eea; border-radius: 8px; padding: 20px; margin-top: 20px; display: none; }
+        .final-shopping-list.active { display: block; }
+        .final-shopping-list li { padding: 8px 12px; margin: 5px 0; background: #f5f5f5; border-radius: 6px; list-style: none; }
+        .info-box { background: #fff3cd; border: 2px solid #ffc107; border-radius: 12px; padding: 20px; margin: 20px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🥗 Dieta Portfolio</h1>
+            <p>Generator Posiłków</p>
+        </div>
+        <div class="content">
+            <div class="calculator-box">
+                <h3>⚖️ Kalkulator Porcji</h3>
+                <div class="calculator-form">
+                    <div class="form-group">
+                        <label>Waga (kg):</label>
+                        <input type="number" id="weight" placeholder="75" min="40" max="200">
+                    </div>
+                    <div class="form-group">
+                        <label>Płeć:</label>
+                        <select id="gender">
+                            <option value="">-- Wybierz --</option>
+                            <option value="male">Mężczyzna</option>
+                            <option value="female">Kobieta</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Cel:</label>
+                        <select id="goal">
+                            <option value="">-- Wybierz --</option>
+                            <option value="maintain">Utrzymanie wagi</option>
+                            <option value="loss">Redukcja (-500 kcal)</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="calculate-btn" onclick="calc()">🔢 Oblicz porcje</button>
+                <div id="nutri" class="nutrition-info">
+                    <p id="cal"></p>
+                    <p id="meal"></p>
+                </div>
+            </div>
+            <button class="random-all-btn" onclick="randAll()">🎲 LOSUJ ZAZNACZONE</button>
+            <div class="master-controls">
+                <button class="toggle-check-btn" onclick="toggle()">⇄ Zaznacz/Odznacz</button>
+                <button class="clear-all-btn" onclick="clear()">🗑️ Wyczyść</button>
+            </div>
+            <button class="generate-list-btn" onclick="genList()">🛒 LISTA ZAKUPÓW</button>
+            <div id="shop" class="shopping-list-container">
+                <h3>📝 Wybierz czego NIE masz</h3>
+                <div id="ingr"></div>
+                <div class="shopping-buttons">
+                    <button class="select-all-btn" onclick="selAll()">✓ Zaznacz</button>
+                    <button class="deselect-all-btn" onclick="deselAll()">✗ Odznacz</button>
+                    <button class="final-list-btn" onclick="finList()">📋 Pokaż</button>
+                    <button class="copy-list-btn" onclick="copy()">📄 Kopiuj</button>
+                </div>
+                <div id="final" class="final-shopping-list">
+                    <h4>🛍️ Lista zakupów:</h4>
+                    <ul id="items"></ul>
+                </div>
+            </div>
+            <div class="meal-section">
+                <div class="meal-title">🐟 Ryba</div>
+                <div class="meal-controls">
+                    <label class="checkbox-label"><input type="checkbox" id="fish-c" checked> Uwzględnij</label>
+                    <select id="fish-s" onchange="show('fish')"><option value="">Wybierz</option></select>
+                    <button class="random-btn" onclick="rand('fish')">🎲</button>
+                </div>
+                <div id="fish-d"></div>
+            </div>
+            <div class="meal-section">
+                <div class="meal-title">🌅 Śniadanie</div>
+                <div class="meal-controls">
+                    <label class="checkbox-label"><input type="checkbox" id="breakfast-c" checked> Uwzględnij</label>
+                    <select id="breakfast-s" onchange="show('breakfast')"><option value="">Wybierz</option></select>
+                    <button class="random-btn" onclick="rand('breakfast')">🎲</button>
+                </div>
+                <div id="breakfast-d"></div>
+            </div>
+            <div class="meal-section">
+                <div class="meal-title">🍎 Przekąska</div>
+                <div class="meal-controls">
+                    <label class="checkbox-label"><input type="checkbox" id="snack-c" checked> Uwzględnij</label>
+                    <select id="snack-s" onchange="show('snack')"><option value="">Wybierz</option></select>
+                    <button class="random-btn" onclick="rand('snack')">🎲</button>
+                </div>
+                <div id="snack-d"></div>
+            </div>
+            <div class="meal-section">
+                <div class="meal-title">🍽️ Obiad</div>
+                <div class="meal-controls">
+                    <label class="checkbox-label"><input type="checkbox" id="lunch-c" checked> Uwzględnij</label>
+                    <select id="lunch-s" onchange="show('lunch')"><option value="">Wybierz</option></select>
+                    <button class="random-btn" onclick="rand('lunch')">🎲</button>
+                </div>
+                <div id="lunch-d"></div>
+            </div>
+            <div class="meal-section">
+                <div class="meal-title">🌜 Kolacja</div>
+                <div class="meal-controls">
+                    <label class="checkbox-label"><input type="checkbox" id="dinner-c" checked> Uwzględnij</label>
+                    <select id="dinner-s" onchange="show('dinner')"><option value="">Wybierz</option></select>
+                    <button class="random-btn" onclick="rand('dinner')">🎲</button>
+                </div>
+                <div id="dinner-d"></div>
+            </div>
+            <div class="info-box">
+                <h3>4 Filary Diety Portfolio:</h3>
+                <ul>
+                    <li>✓ Błonnik rozpuszczalny</li>
+                    <li>✓ Białko sojowe</li>
+                    <li>✓ Orzechy</li>
+                    <li>✓ Sterole roślinne</li>
+                </ul>
+            </div>
+            <div class="info-box" style="background:#e7f3ff;border-color:#2196F3">
+                <h3 style="color:#0d47a1">🐟 Ryby 2-3x w tygodniu</h3>
+                <p style="color:#0d47a1">Omega-3 obniża trójglicerydy!</p>
+                <ul style="color:#0d47a1">
+                    <li>✓ Łosoś norweski/atlantycki</li>
+                    <li>✓ Sardynki, Szprot, Pstrąg</li>
+                    <li>✗ Unikaj: tuńczyk, ryby bałtyckie</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <script>
+const n={
+'Płatki owsiane':{c:68,b:50,u:'g'},'Mleko sojowe':{c:33,b:300,u:'ml'},
+'Jabłko':{c:52,b:150,u:'g'},'Orzechy włoskie':{c:654,b:30,u:'g'},
+'Migdały':{c:579,b:30,u:'g'},'Nerkowce':{c:553,b:30,u:'g'},
+'Chleb pełnoziarnisty':{c:247,b:60,u:'g'},'Biała fasola':{c:140,b:200,u:'g'},
+'Czerwona fasola':{c:127,b:200,u:'g'},'Ciecierzyca':{c:164,b:200,u:'g'},
+'Soczewica':{c:116,b:200,u:'g'},'Tofu':{c:76,b:200,u:'g'},
+'Kasza gryczana':{c:343,b:80,u:'g'},'Kasza jaglana':{c:378,b:50,u:'g'},
+'Brązowy ryż':{c:111,b:80,u:'g'},'Makaron pełnoziarnisty':{c:348,b:80,u:'g'},
+'Łosoś':{c:208,b:150,u:'g'},'Makrela':{c:205,b:150,u:'g'},
+'Śledź':{c:158,b:150,u:'g'},'Sardynki':{c:208,b:100,u:'g'},
+'Pstrąg':{c:148,b:150,u:'g'},'Banan':{c:89,b:120,u:'g'}
+};
+let m=1,d=0;
+const meals={
+fish:[
+{name:"Łosoś z kaszą",i:["Łosoś (150g)","Kasza gryczana (80g)","Szpinek","Cytryna, oliwa"]},
+{name:"Makrela z warzywami",i:["Makrela (150g)","Warzywa","Brązowy ryż (80g)","Oliwa"]},
+{name:"Śledź z ziemniakami",i:["Śledź (150g)","Ziemniaki","Cebula","Surówka"]},
+{name:"Pstrąg na parze",i:["Pstrąg (150g)","Warzywa","Kasza jaglana (50g)"]},
+{name:"Sardynki sałatka",i:["Sardynki (100g)","Ciecierzyca (150g)","Warzywa","Oliwa"]},
+{name:"Szprot z kaszą",i:["Szprot (150g)","Kasza gryczana (80g)","Warzywa"]}
+],
+breakfast:[
+{name:"Owsianka",i:["Płatki owsiane (50g)","Mleko sojowe (300ml)","Jabłko","Orzechy włoskie (30g)"]},
+{name:"Tost z fasolą",i:["Chleb pełnoziarnisty (60g)","Biała fasola pasta","Pomidor"]},
+{name:"Smoothie",i:["Mleko sojowe (300ml)","Banan","Jagody","Płatki owsiane","Migdały (30g)"]},
+{name:"Kasza jaglana",i:["Kasza jaglana (50g)","Mleko sojowe (300ml)","Gruszka","Migdały (30g)"]}
+],
+snack:[
+{name:"Orzechy",i:["Migdały/włoskie/nerkowce (30g)"]},
+{name:"Mleko sojowe",i:["Mleko sojowe (300ml)","Banan"]},
+{name:"Warzywa z hummusem",i:["Marchew, papryka","Hummus"]},
+{name:"Jabłko z migdałami",i:["Jabłko","Masło migdałowe"]},
+{name:"Pestki śliwki",i:["Pestki słonecznika (30g)","Śliwki"]},
+{name:"Batonik owsiany",i:["Płatki owsiane","Orzechy (30g)","Daktyle"]}
+],
+lunch:[
+{name:"Chili sin carne",i:["Czerwona fasola (200g)","Pomidory","Warzywa","Kasza bulgur (80g)"]},
+{name:"Kotlety z ciecierzycy",i:["Ciecierzyca (200g)","Bułka tarta","Przyprawy"]},
+{name:"Makaron z fasolą",i:["Makaron pełnoziarnisty (80g)","Biała fasola (200g)","Szpinek","Oliwa"]},
+{name:"Zupa soczewicy",i:["Soczewica (150g)","Warzywa","Bulion","Curry"]},
+{name:"Tofu z warzywami",i:["Tofu (200g)","Warzywa","Brązowy ryż (80g)"]},
+{name:"Ciecierzyca curry",i:["Ciecierzyca (200g)","Pomidory","Mleko sojowe (100ml)","Brązowy ryż (80g)"]}
+],
+dinner:[
+{name:"Sałatka ciecierzyca",i:["Ciecierzyca (200g)","Warzywa","Orzechy włoskie (30g)","Oliwa"]},
+{name:"Hummus",i:["Hummus","Chleb pełnoziarnisty (60g)","Warzywa"]},
+{name:"Twarożek sojowy",i:["Tofu (150g)","Szczypiorek","Chleb pełnoziarnisty (60g)"]},
+{name:"Zupa jarzynowa",i:["Warzywa","Biała fasola (200g)","Bulion"]}
+]
+};
+function init(){
+for(let t in meals){
+let s=document.getElementById(t+'-s');
+meals[t].forEach((e,i)=>{
+let o=document.createElement('option');
+o.value=i;o.textContent=e.name;
+s.appendChild(o);
+});
+}}
+function adj(i){
+let t=i,c=0;
+for(let k in n){
+if(i.toLowerCase().includes(k.toLowerCase())){
+let a=Math.round(n[k].b*m);
+t=i.replace(/\((\d+)(g|ml)\)/g,`(${a}${n[k].u})`);
+c=(n[k].c/100)*a;
+break;
+}}
+return{t,c};
+}
+function calc(){
+let w=parseFloat(document.getElementById('weight').value);
+let g=document.getElementById('gender').value;
+let o=document.getElementById('goal').value;
+if(!w||!g||!o){alert('Wypełnij wszystkie!');return;}
+let dc=w*30;
+if(g==='male')dc*=1.1;
+if(o==='loss')dc-=500;
+d=Math.round(dc);
+m=dc/2000;
+document.getElementById('cal').textContent=`⚡ Dziennie: ${d} kcal`;
+document.getElementById('meal').textContent=`🍽️ Średnio: ~${Math.round(d/4)} kcal`;
+document.getElementById('nutri').classList.add('active');
+['fish','breakfast','snack','lunch','dinner'].forEach(t=>{
+let s=document.getElementById(t+'-s');
+if(s.value!=="")show(t);
+});
+}
+function show(t){
+let s=document.getElementById(t+'-s');
+let di=document.getElementById(t+'-d');
+let i=s.value;
+if(i===""){di.innerHTML="";return;}
+let me=meals[t][i];
+let h=`<div class="meal-display"><h3>${me.name}</h3><ul>`;
+let tc=0;
+me.i.forEach(ing=>{
+let a=adj(ing);
+h+=`<li>${a.t}</li>`;
+tc+=a.c;
+});
+h+=`</ul>`;
+if(m!==1.0&&tc>0){
+h+=`<div class="meal-nutrition"><p>📊 ~${Math.round(tc)} kcal</p>`;
+if(d>0)h+=`<p>📈 ~${Math.round((tc/d)*100)}%</p>`;
+h+=`</div>`;
+}
+h+=`</div>`;
+di.innerHTML=h;
+}
+function rand(t){
+let c=document.getElementById(t+'-c');
+if(!c.checked)return;
+let s=document.getElementById(t+'-s');
+let r=Math.floor(Math.random()*meals[t].length);
+s.value=r;
+show(t);
+}
+function randAll(){
+['fish','breakfast','snack','lunch','dinner'].forEach(rand);
+}
+function toggle(){
+let cbs=document.querySelectorAll('.meal-section input[type="checkbox"]');
+let all=Array.from(cbs).every(cb=>cb.checked);
+cbs.forEach(cb=>cb.checked=!all);
+}
+function clear(){
+['fish','breakfast','snack','lunch','dinner'].forEach(t=>{
+document.getElementById(t+'-s').value='';
+document.getElementById(t+'-d').innerHTML='';
+});
+document.getElementById('shop').classList.remove('active');
+}
+function genList(){
+let all=[];
+['fish','breakfast','snack','lunch','dinner'].forEach(t=>{
+let s=document.getElementById(t+'-s');
+let i=s.value;
+if(i!=="")meals[t][i].i.forEach(ing=>all.push(adj(ing).t));
+});
+if(all.length===0){alert('Wybierz posiłki!');return;}
+let il=document.getElementById('ingr');
+il.innerHTML='';
+all.forEach((ing,i)=>{
+let d=document.createElement('div');
+d.className='ingredient-item';
+d.innerHTML=`<input type="checkbox" id="i${i}" checked onchange="t(${i})"><label for="i${i}">${ing}</label>`;
+il.appendChild(d);
+});
+document.getElementById('shop').classList.add('active');
+document.getElementById('final').classList.remove('active');
+}
+function t(i){
+let cb=document.getElementById(`i${i}`);
+let it=cb.parentElement;
+it.classList.toggle('checked',!cb.checked);
+}
+function selAll(){
+document.querySelectorAll('.ingredient-item input').forEach(cb=>{
+cb.checked=true;
+cb.parentElement.classList.remove('checked');
+});
+}
+function deselAll(){
+document.querySelectorAll('.ingredient-item input').forEach(cb=>{
+cb.checked=false;
+cb.parentElement.classList.add('checked');
+});
+}
+function finList(){
+let cbs=document.querySelectorAll('.ingredient-item input:checked');
+if(cbs.length===0){alert('Zaznacz coś!');return;}
+let ul=document.getElementById('items');
+ul.innerHTML='';
+cbs.forEach(cb=>{
+let li=document.createElement('li');
+li.textContent=cb.nextElementSibling.textContent;
+ul.appendChild(li);
+});
+document.getElementById('final').classList.add('active');
+}
+function copy(){
+let f=document.getElementById('final');
+if(!f.classList.contains('active')){alert('Najpierw wygeneruj!');return;}
+let lis=document.querySelectorAll('#items li');
+let tx='🛍️ LISTA ZAKUPÓW\n\n';
+lis.forEach((li,i)=>tx+=`${i+1}. ${li.textContent}\n`);
+navigator.clipboard.writeText(tx).then(()=>alert('✅ Skopiowano!'));
+}
+init();
+    </script>
+</body>
+</html>
