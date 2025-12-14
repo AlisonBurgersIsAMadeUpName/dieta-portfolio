@@ -189,12 +189,12 @@ const n={
 let m=1,d=0;
 const meals={
 fish:[
-{name:"Łosoś z kaszą",i:["Łosoś (150g)","Kasza gryczana (80g)","Szpinek","Cytryna, oliwa"]},
-{name:"Makrela z warzywami",i:["Makrela (150g)","Warzywa","Brązowy ryż (80g)","Oliwa"]},
-{name:"Śledź z ziemniakami",i:["Śledź (150g)","Ziemniaki","Cebula","Surówka"]},
-{name:"Pstrąg na parze",i:["Pstrąg (150g)","Warzywa","Kasza jaglana (50g)"]},
-{name:"Sardynki sałatka",i:["Sardynki (100g)","Ciecierzyca (150g)","Warzywa","Oliwa"]},
-{name:"Szprot z kaszą",i:["Szprot (150g)","Kasza gryczana (80g)","Warzywa"]}
+{name:"Łosoś z kaszą",i:["Łosoś (150g)","Kasza gryczana (80g)","Szpinek","Cytryna, oliwa"],p:"Łososia oprósz solą, pieprzem, skrop cytryną. Piecz w 180°C przez 15-20 minut. Podawaj z kaszą i szpinakiem."},
+{name:"Makrela z warzywami",i:["Makrela (150g)","Warzywa","Brązowy ryż (80g)","Oliwa"],p:"Makrelę natnij, natrzyj solą. Warzywa pokrój, skrop oliwą. Piecz w 200°C przez 25 minut."},
+{name:"Śledź z ziemniakami",i:["Śledź (150g)","Ziemniaki","Cebula","Surówka"],p:"Ugotuj ziemniaki. Ułóż śledzie, ziemniaki, cebulę i surówkę."},
+{name:"Pstrąg na parze",i:["Pstrąg (150g)","Warzywa","Kasza jaglana (50g)"],p:"Gotuj na parze pstrąga i warzywa 12-15 minut. Podawaj z kaszą, skrop sosem sojowym."},
+{name:"Sardynki sałatka",i:["Sardynki (100g)","Ciecierzyca (150g)","Warzywa","Oliwa"],p:"Wymieszaj składniki, polej sosem z oliwy i cytryny."},
+{name:"Szprot z kaszą",i:["Szprot (150g)","Kasza gryczana (80g)","Warzywa"],p:"Szprota natrzyj przyprawami, piecz 15 minut w 190°C. Podawaj z kaszą."}
 ],
 breakfast:[
 {name:"Owsianka",i:["Płatki owsiane (50g)","Mleko sojowe (300ml)","Jabłko","Orzechy włoskie (30g)"]},
@@ -211,12 +211,12 @@ snack:[
 {name:"Batonik owsiany",i:["Płatki owsiane","Orzechy (30g)","Daktyle"]}
 ],
 lunch:[
-{name:"Chili sin carne",i:["Czerwona fasola (200g)","Pomidory","Warzywa","Kasza bulgur (80g)"]},
-{name:"Kotlety z ciecierzycy",i:["Ciecierzyca (200g)","Bułka tarta","Przyprawy"]},
-{name:"Makaron z fasolą",i:["Makaron pełnoziarnisty (80g)","Biała fasola (200g)","Szpinek","Oliwa"]},
-{name:"Zupa soczewicy",i:["Soczewica (150g)","Warzywa","Bulion","Curry"]},
-{name:"Tofu z warzywami",i:["Tofu (200g)","Warzywa","Brązowy ryż (80g)"]},
-{name:"Ciecierzyca curry",i:["Ciecierzyca (200g)","Pomidory","Mleko sojowe (100ml)","Brązowy ryż (80g)"]}
+{name:"Chili sin carne",i:["Czerwona fasola (200g)","Pomidory","Warzywa","Kasza bulgur (80g)"],p:"Podsmaż cebulę i czosnek, dodaj paprykę, pomidory, fasolę, przyprawy. Duś 20 minut."},
+{name:"Kotlety z ciecierzycy",i:["Ciecierzyca (200g)","Bułka tarta","Przyprawy"],p:"Zmiksuj składniki, uformuj kotlety, obsmaż. Podawaj z kaszą i surówką."},
+{name:"Makaron z fasolą",i:["Makaron pełnoziarnisty (80g)","Biała fasola (200g)","Szpinek","Oliwa"],p:"Ugotuj makaron. Podsmaż czosnek, dodaj fasolę, szpinek, makaron. Polej oliwą."},
+{name:"Zupa soczewicy",i:["Soczewica (150g)","Warzywa","Bulion","Curry"],p:"Podsmaż warzywa, dodaj soczewicę, bulion, przyprawy. Gotuj 20 minut."},
+{name:"Tofu z warzywami",i:["Tofu (200g)","Warzywa","Brązowy ryż (80g)"],p:"Obsmaż tofu na złoto, dodaj warzywa, przyprawy. Smaż 10 minut."},
+{name:"Ciecierzyca curry",i:["Ciecierzyca (200g)","Pomidory","Mleko sojowe (100ml)","Brązowy ryż (80g)"],p:"Podsmaż cebulę, czosnek, imbir. Dodaj curry, pomidory, ciecierzycę. Duś 15 minut, dodaj mleko sojowe."}
 ],
 dinner:[
 {name:"Sałatka ciecierzyca",i:["Ciecierzyca (200g)","Warzywa","Orzechy włoskie (30g)","Oliwa"]},
@@ -277,6 +277,7 @@ h+=`<li>${a.t}</li>`;
 tc+=a.c;
 });
 h+=`</ul>`;
+if(me.p)h+=`<p><strong>Przygotowanie:</strong> ${me.p}</p>`;
 if(m!==1.0&&tc>0){
 h+=`<div class="meal-nutrition"><p>📊 ~${Math.round(tc)} kcal</p>`;
 if(d>0)h+=`<p>📈 ~${Math.round((tc/d)*100)}%</p>`;
